@@ -14,6 +14,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { notifyPreviewMutated } from '@/components/browser-preview/preview-sync-producer'
 
 const PANEL_HEIGHT_KEY = 'terminal.panel.height'
 const PANEL_OPEN_KEY = 'terminal.panel.open'
@@ -290,6 +291,9 @@ export function TerminalPanel({ isMobile }: TerminalPanelProps) {
             // Server reported the PTY is gone. Clear the tab's sessionId so
             // any subsequent /api/terminal-input or /api/terminal-resize
             // calls don't fire against a dead session and 404. (#80)
+            // The agent finished a command — frontend files on disk may have
+            // changed, so nudge the BrowserPreview pane to hard-reload.
+            notifyPreviewMutated('terminal')
             const exitInfo =
               currentEvent === 'exit' && typeof payload === 'object'
                 ? ` (exit code ${payload?.code ?? '?'}${payload?.signal ? `, signal ${payload.signal}` : ''})`
