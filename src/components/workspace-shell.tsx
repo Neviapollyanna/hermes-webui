@@ -36,7 +36,15 @@ import { useSwipeNavigation } from '@/hooks/use-swipe-navigation'
 const ChatPanel = lazy(() =>
   import('@/components/chat-panel').then((m) => ({ default: m.ChatPanel })),
 )
+// Lazy: BrowserPreview is an optional vibe-coding surface; keep it out of
+// the eager entry like ChatPanel.
+const BrowserPreview = lazy(() =>
+  import('@/components/browser-preview/browser-preview').then((m) => ({
+    default: m.default,
+  })),
+)
 import { ChatPanelToggle } from '@/components/chat-panel-toggle'
+import { BrowserPreviewToggle } from '@/components/browser-preview/browser-preview-toggle'
 import { LoginScreen } from '@/components/auth/login-screen'
 import { MobileTabBar } from '@/components/mobile-tab-bar'
 import { MobileHamburgerMenu } from '@/components/mobile-hamburger-menu'
@@ -196,6 +204,7 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
   const hideChatSidebar = isOnChatRoute && chatFocusMode
   const showDesktopSidebarBackdrop =
     !isChromeFreeSurface && !isMobile && !isOnChatRoute && !sidebarCollapsed
+  const [showBrowserPreview, setShowBrowserPreview] = useState(false)
 
   const isNewChat = activeFriendlyId === 'new'
 
@@ -445,10 +454,26 @@ export function WorkspaceShell({ children }: WorkspaceShellProps) {
               <ChatPanel />
             </Suspense>
           )}
+
+          {/* Browser preview pane — live frontend surface for vibe-coding.
+              Shown only when toggled, on desktop non-chat surfaces (mirrors ChatPanel). */}
+          {showBrowserPreview && !isChromeFreeSurface && !isOnChatRoute && !isMobile && (
+            <Suspense fallback={null}>
+              <BrowserPreview />
+            </Suspense>
+          )}
         </div>
 
         {/* Floating chat toggle — visible on non-chat routes (but not in HermesWorld) */}
         {!isChromeFreeSurface && !isOnChatRoute && !isOnPlaygroundRoute && !isMobile && <ChatPanelToggle />}
+
+        {/* Floating browser-preview toggle — mirrors ChatPanelToggle */}
+        {!isChromeFreeSurface && !isOnChatRoute && !isOnPlaygroundRoute && !isMobile && (
+          <BrowserPreviewToggle
+            active={showBrowserPreview}
+            onToggle={() => setShowBrowserPreview((v) => !v)}
+          />
+        )}
 
         {showDesktopSidebarBackdrop ? (
           <button
